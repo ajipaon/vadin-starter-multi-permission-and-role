@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qemmuchat
+  namespace: default
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: qemmuchat
+  template:
+    metadata:
+      labels:
+        app: qemmuchat
+    spec:
+      containers:
+        - name: qemmuchat
+          image: qemmuchat:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          resources:
+            limits:
+              memory: 512Mi
+              cpu: '1'
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qemmuchat-balancer
+spec:
+  selector:
+    app: qemmuchat
+  ports:
+    - protocol: TCP
+      port: 8000 # The port to expose to the outside
+      targetPort: 8080 # The port the application is running on in the pods
+  type: LoadBalancer
+  sessionAffinity: ClientIP
